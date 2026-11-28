@@ -13,7 +13,23 @@ var tests: [() -> Void] = [
     { AssertionParserTests().testUsesAssertionTrueType() },
     { AssertionParserTests().testPrefersAssertionTrueTypeWhenBothPresent() },
     { AssertionParserTests().testMissingKeysProduceNils() },
-    { AssertionParserTests().testPathProviderReceivesPID() }
+    { AssertionParserTests().testPathProviderReceivesPID() },
+    { CaffeinateCommandTests().testBothFlags() },
+    { CaffeinateCommandTests().testOnlyIdle() },
+    { CaffeinateCommandTests().testOnlySystem() },
+    { CaffeinateCommandTests().testNoFlagsReturnsNil() },
+    {
+        let suite = PreferencesTests()
+        suite.setUp()
+        suite.testDefaultsAreBothOn()
+        suite.tearDown()
+    },
+    {
+        let suite = PreferencesTests()
+        suite.setUp()
+        suite.testPersistsChanges()
+        suite.tearDown()
+    }
 ]
 
 for test in tests { test() }

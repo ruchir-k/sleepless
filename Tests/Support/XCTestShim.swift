@@ -1,10 +1,12 @@
-import Foundation
+@_exported import Foundation
 @_exported import Darwin
 
 public var xcFailures: [String] = []
 
 open class XCTestCase {
     public init() {}
+    open func setUp() {}
+    open func tearDown() {}
 }
 
 private func recordFailure(_ message: String, file: StaticString, line: UInt) {
