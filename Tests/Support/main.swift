@@ -29,7 +29,13 @@ var tests: [() -> Void] = [
         suite.setUp()
         suite.testPersistsChanges()
         suite.tearDown()
-    }
+    },
+    { CoffeeMarkGeometryTests().testSteamStrokesMatchLucideCoffee() },
+    { CoffeeMarkGeometryTests().testMugIncludesLucideOpeningArc() },
+    { CoffeeMarkGeometryTests().testAppKitPointFlipsSVGCoordinates() },
+    { CoffeeMarkRendererTests().testDrawingScalesLineWidth() },
+    { CoffeeMarkRendererTests().testDrawingFlipsSVGCoordinatesIntoRect() },
+    { CoffeeMarkRendererTests().testStrokeDrawsOpaquePixels() }
 ]
 
 for test in tests { test() }

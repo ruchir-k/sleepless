@@ -1,6 +1,6 @@
 INSTALL_DIR ?= $(HOME)/Applications
 
-.PHONY: build test bundle install run
+.PHONY: build test icon bundle install run
 
 build:
 	swift build
@@ -8,7 +8,10 @@ build:
 test:
 	scripts/test.sh
 
-bundle:
+icon:
+	scripts/make-icon.sh
+
+bundle: icon
 	swift build -c release
 	scripts/bundle.sh
 

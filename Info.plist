@@ -6,6 +6,8 @@
 	<string>com.ruchirkumbhare.sleepless</string>
 	<key>CFBundleExecutable</key>
 	<string>Sleepless</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon.icns</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleName</key>

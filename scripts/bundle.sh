@@ -16,4 +16,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Sleepless"
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
+ICON="$ROOT/.build/icon/AppIcon.icns"
+if [ ! -f "$ICON" ]; then
+    echo "missing AppIcon.icns (run 'make icon' first)" >&2
+    exit 1
+fi
+cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
