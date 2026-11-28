@@ -5,6 +5,7 @@ import SleeplessCore
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let preferences = Preferences()
+    private let caffeinate = CaffeinateController()
     private let logger = Logger(subsystem: "com.ruchirkumbhare.sleepless", category: "status")
     private var timer: Timer?
     private var state: ProtectionState = .atRisk
@@ -19,23 +20,32 @@ final class StatusItemController: NSObject {
     override init() {
         super.init()
         buildMenu()
-        render(.atRisk)
+        refresh()
         timer = Timer.scheduledTimer(timeInterval: 2, target: self, selector: #selector(refresh), userInfo: nil, repeats: true)
     }
 
-    var hasActiveSession: Bool { false }
+    var hasActiveSession: Bool { caffeinate.isRunning }
 
     func stopCaffeinate() {
-        // Wired in Task 7.
+        do {
+            try caffeinate.stop()
+        } catch {
+            logger.error("Failed to stop caffeinate: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     @objc func refresh() {
+        let ownPIDs = Set([caffeinate.ownPID].compactMap { $0 })
         guard let assertions = AssertionMonitor().read() else {
             logger.warning("Could not read sleep assertions; rendering at risk")
             render(.atRisk)
             return
         }
-        render(evaluateProtection(assertions: assertions, ownPIDs: []))
+        render(
+            evaluateProtection(assertions: assertions, ownPIDs: ownPIDs),
+            duration: durationString(from: caffeinate.startedAt)
+        )
+        updateControls()
     }
 
     private func buildMenu() {
@@ -77,6 +87,15 @@ final class StatusItemController: NSObject {
         menu.addItem(quit)
 
         statusItem.menu = menu
+        updateControls()
+    }
+
+    private func updateControls() {
+        let options = preferences.options
+        turnOnItem.title = hasActiveSession ? "Turn Off" : "Turn On"
+        turnOnItem.isEnabled = hasActiveSession || options.hasAnyFlag
+        idleSleepItem.state = options.preventIdleSleep ? .on : .off
+        systemSleepItem.state = options.preventSystemSleep ? .on : .off
     }
 
     private func render(_ newState: ProtectionState, duration: String = "—") {
@@ -88,12 +107,12 @@ final class StatusItemController: NSObject {
 
         switch newState {
         case .protected(let holders):
-            let holder = holders.first?.name ?? "caffeinate"
-            statusLineItem.title = "● Protected · \(holder) · \(duration)"
+            let holder = holders.first(where: \.isOwn) ?? holders.first
+            statusLineItem.title = "● Protected · \(displayName(for: holder)) · \(duration)"
             holdersItem.isHidden = true
         case .incidentallyAwake(let holders):
             statusLineItem.title = "◐ Awake, but not by caffeinate"
-            holdersItem.title = holders.map(\.name).joined(separator: ", ")
+            holdersItem.title = holders.map(displayName(for:)).joined(separator: ", ")
             holdersItem.isHidden = holders.isEmpty
         case .atRisk:
             statusLineItem.title = "○ At risk — the Mac can sleep"
@@ -105,6 +124,20 @@ final class StatusItemController: NSObject {
         statusItem.button?.setAccessibilityLabel(label)
     }
 
+    private func displayName(for holder: Holder?) -> String {
+        guard let holder else { return "caffeinate" }
+        return holder.isOwn ? "caffeinate (this app)" : holder.name
+    }
+
+    private func durationString(from date: Date?) -> String {
+        guard let date else { return "—" }
+        let seconds = max(0, Int(Date().timeIntervalSince(date)))
+        if seconds >= 3600 {
+            return String(format: "%d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60)
+        }
+        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    }
+
     private func tooltip(for state: ProtectionState) -> String {
         switch state {
         case .protected: return "Sleepless — protected by caffeinate"
@@ -113,16 +146,53 @@ final class StatusItemController: NSObject {
         }
     }
 
+    private func showError(_ error: Error) {
+        let alert = NSAlert()
+        alert.messageText = "Sleepless could not start caffeinate"
+        alert.informativeText = error.localizedDescription
+        alert.alertStyle = .warning
+        alert.runModal()
+    }
+
     @objc private func toggleCaffeinate(_ sender: NSMenuItem) {
-        // Wired in Task 7.
+        if hasActiveSession {
+            stopCaffeinate()
+        } else {
+            do {
+                try caffeinate.start(options: preferences.options)
+            } catch {
+                showError(error)
+            }
+        }
+        updateControls()
+        refresh()
+    }
+
+    private func restartCaffeinateIfNeeded() {
+        guard hasActiveSession else { return }
+        do {
+            try caffeinate.start(options: preferences.options)
+        } catch {
+            showError(error)
+        }
     }
 
     @objc private func toggleIdleSleep(_ sender: NSMenuItem) {
-        // Wired in Task 7.
+        var options = preferences.options
+        options.preventIdleSleep.toggle()
+        preferences.options = options
+        restartCaffeinateIfNeeded()
+        updateControls()
+        refresh()
     }
 
     @objc private func toggleSystemSleep(_ sender: NSMenuItem) {
-        // Wired in Task 7.
+        var options = preferences.options
+        options.preventSystemSleep.toggle()
+        preferences.options = options
+        restartCaffeinateIfNeeded()
+        updateControls()
+        refresh()
     }
 
     @objc private func toggleLaunchAtLogin(_ sender: NSMenuItem) {
