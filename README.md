@@ -1,51 +1,47 @@
-# Sleepless
-
-<img src="docs/icon.png" width="96" alt="Sleepless icon">
-
 <p align="center">
-  <strong>A tiny macOS menu bar app that tells you — at a glance — whether caffeinate is really keeping your Mac awake.</strong>
+  <img src="docs/icon.png" width="96" alt="Sleepless icon">
 </p>
 
-Sleepless watches macOS sleep assertions and gives you one-tap control over
-`/usr/bin/caffeinate`. It is deliberately agent-agnostic: it does not care
-which coding agent, terminal, or harness you use. It answers one question:
+<h1 align="center">Sleepless</h1>
 
-> Will the Mac system-sleep right now, and is caffeinate the reason it won't?
+<p align="center">
+  <strong>Your Mac won't sleep while your agents run. And you'll know — at a glance — that it won't.</strong>
+</p>
 
-## Why it exists
-
-macOS daemons such as `bluetoothd`, `coreaudiod`, and `powerd` routinely hold
-system-sleep assertions. A light based on *any* assertion would be green almost
-all the time and would tell you nothing about your own protection. Sleepless
-only turns green when a `caffeinate` process actually holds a system-sleep
-assertion.
+A tiny macOS menu bar app that watches sleep assertions and gives you one-tap
+control over `/usr/bin/caffeinate`. It is agent-agnostic: it does not care which
+coding agent, terminal, or harness you use.
 
 ![Sleepless Protected state](docs/screenshots/protected.png)
 
-<details>
-<summary>More states</summary>
+## The problem
 
-**Incidentally awake** — the Mac is awake because something else holds an
-assertion. This can still sleep later; it is not protection.
+Your agents can run for hours. macOS will happily system-sleep in the middle of
+them — unless something holds a sleep assertion. Daemons like `bluetoothd`,
+`coreaudiod`, and `powerd` hold those assertions all the time, so an indicator
+that lights up on *any* assertion is green almost always and tells you nothing.
+Sleepless turns green only when a `caffeinate` process actually holds a
+system-sleep assertion.
+
+## Three states, one glance
+
+**Green — Protected.** A caffeinate process holds a system-sleep assertion.
+That is the only signal that means your Mac will stay awake.
+
+![Sleepless Protected state](docs/screenshots/protected.png)
+
+**Amber — Awake, but not by caffeinate.** Something else holds the assertion.
+The Mac may sleep later, so this is not protection.
 
 ![Sleepless incidentally awake state](docs/screenshots/incidentally-awake.png)
 
-**Both flags off** — with neither `-i` nor `-s` selected, Turn On is disabled.
+**Flags off — Turn On disabled.** With neither `-i` nor `-s` selected, Sleepless
+refuses to start caffeinate.
 
 ![Sleepless with both flags off](docs/screenshots/both-flags-off.png)
 
-</details>
-
-## Status at a glance
-
-| Icon dot | Status line | Meaning |
-| :--- | :--- | :--- |
-| Green | `● Protected · caffeinate (this app) · 00:42` | A caffeinate process holds a system-sleep assertion. |
-| Amber | `◐ Awake, but not by caffeinate` | Some other process holds an assertion; this is temporary and not reliable protection. |
-| Grey | `○ At risk — the Mac can sleep` | No system-sleep assertion was found. |
-
-The status is polled every 2 seconds. If reading assertions fails, Sleepless
-renders **At risk** rather than showing a false green.
+When no system-sleep assertion exists at all, the dot goes **grey — At risk**.
+If reading assertions fails, Sleepless shows grey rather than a false green.
 
 ## Quick start
 
@@ -56,10 +52,17 @@ make install
 open ~/Applications/Sleepless.app
 ```
 
-Then click the coffee-cup icon in the menu bar and choose **Turn On**.
+Then click the coffee cup in the menu bar and choose **Turn On**.
 
-> **Note:** Launch at Login starts Sleepless, but the caffeinate session is
-> intentionally **off** on every launch. You still need to press Turn On.
+## Safe to trust
+
+- **No network, no telemetry.** Sleepless never phones home.
+- **Only its own caffeinate.** Sleepless controls only the child it started;
+  external caffeinate processes are read-only.
+- **Ad-hoc signed**, with no helper daemons and no sandbox.
+- **Open source** — every line of it is in this repo.
+- **Launch at Login off by default**, and the caffeinate session is off on
+  every launch. You still need to press **Turn On**.
 
 ## Menu
 
