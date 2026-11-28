@@ -89,6 +89,17 @@ Changing a flag during an active session restarts the child with the new
 flags. If both flags are turned off, the child is stopped and `Turn On` becomes
 disabled.
 
+### Status at a glance
+
+| Icon dot | Status line | Meaning |
+| :--- | :--- | :--- |
+| Green | `● Protected · caffeinate (this app) · 00:42` | A caffeinate process holds a system-sleep assertion. |
+| Amber | `◐ Awake, but not by caffeinate` | Some other process holds an assertion; this is temporary and not reliable protection. |
+| Grey | `○ At risk — the Mac can sleep` | No system-sleep assertion was found. |
+
+The status is polled every 2 seconds. If reading assertions fails, Sleepless
+renders **At risk** rather than showing a false green.
+
 ### Safety behavior
 
 - Sleepless spawns its own `/usr/bin/caffeinate` with `-w <app pid>`. If the app
