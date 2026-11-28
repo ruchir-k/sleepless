@@ -6,6 +6,7 @@ final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let preferences = Preferences()
     private let caffeinate = CaffeinateController()
+    private let launchAtLogin = LaunchAtLoginController()
     private let logger = Logger(subsystem: "com.ruchirkumbhare.sleepless", category: "status")
     private var timer: Timer?
     private var state: ProtectionState = .atRisk
@@ -96,6 +97,7 @@ final class StatusItemController: NSObject {
         turnOnItem.isEnabled = hasActiveSession || options.hasAnyFlag
         idleSleepItem.state = options.preventIdleSleep ? .on : .off
         systemSleepItem.state = options.preventSystemSleep ? .on : .off
+        launchAtLoginItem.state = launchAtLogin.isEnabled ? .on : .off
     }
 
     private func render(_ newState: ProtectionState, duration: String = "—") {
@@ -146,12 +148,19 @@ final class StatusItemController: NSObject {
         }
     }
 
-    private func showError(_ error: Error) {
+    private func showAlert(messageText: String, informativeText: String) {
         let alert = NSAlert()
-        alert.messageText = "Sleepless could not start caffeinate"
-        alert.informativeText = error.localizedDescription
+        alert.messageText = messageText
+        alert.informativeText = informativeText
         alert.alertStyle = .warning
         alert.runModal()
+    }
+
+    private func showError(_ error: Error) {
+        showAlert(
+            messageText: "Sleepless could not start caffeinate",
+            informativeText: error.localizedDescription
+        )
     }
 
     @objc private func toggleCaffeinate(_ sender: NSMenuItem) {
@@ -196,7 +205,19 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func toggleLaunchAtLogin(_ sender: NSMenuItem) {
-        // Wired in Task 8.
+        if launchAtLogin.needsApproval {
+            launchAtLogin.openLoginItemsSettings()
+            return
+        }
+        do {
+            try launchAtLogin.setEnabled(!launchAtLogin.isEnabled)
+        } catch {
+            showAlert(
+                messageText: "Sleepless could not change Login Items",
+                informativeText: error.localizedDescription
+            )
+        }
+        updateControls()
     }
 
     @objc private func quit(_ sender: NSMenuItem) {
