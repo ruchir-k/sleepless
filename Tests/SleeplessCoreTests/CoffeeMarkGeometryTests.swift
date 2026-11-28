@@ -17,10 +17,16 @@ final class CoffeeMarkGeometryTests: XCTestCase {
         XCTAssertEqual(xs, [10, 14, 6])
     }
 
-    func testMugStartsAtLucidePoint() {
-        var start: CGPoint?
-        if case .move(let point)? = CoffeeMarkGeometry.mug.segments.first { start = point }
-        XCTAssertEqual(start, CGPoint(x: 17, y: 9))
+    func testMugIncludesLucideOpeningArc() {
+        XCTAssertEqual(
+            CoffeeMarkGeometry.mug.segments[0],
+            .move(CGPoint(x: 16, y: 8))
+        )
+        guard case .curve(_, _, let end) = CoffeeMarkGeometry.mug.segments[1] else {
+            XCTAssertTrue(false, "second mug segment must be a curve")
+            return
+        }
+        XCTAssertEqual(end, CGPoint(x: 17, y: 9))
         XCTAssertTrue(CoffeeMarkGeometry.mug.segments.count > 4)
     }
 

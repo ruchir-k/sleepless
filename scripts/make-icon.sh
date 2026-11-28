@@ -10,5 +10,6 @@ mkdir -p "$OUT"
 swiftc -sdk "$SDK" -O \
     "$ROOT/scripts/AppIcon.swift" \
     "$ROOT/Sources/SleeplessCore/CoffeeMarkGeometry.swift" \
+    "$ROOT/Sources/SleeplessCore/CoffeeMarkRenderer.swift" \
     -o "$OUT/app-icon"
 "$OUT/app-icon" "$ROOT"

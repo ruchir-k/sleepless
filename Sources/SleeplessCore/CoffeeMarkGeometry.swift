@@ -37,7 +37,12 @@ public enum CoffeeMarkGeometry {
     ]
 
     public static let mug = CoffeeMarkPath(segments: [
-        .move(CGPoint(x: 17, y: 9)),
+        .move(CGPoint(x: 16, y: 8)),
+        .curve(
+            CGPoint(x: 16 + kappa, y: 8),
+            CGPoint(x: 17, y: 9 - kappa),
+            CGPoint(x: 17, y: 9)
+        ),
         .line(CGPoint(x: 17, y: 17)),
         .curve(
             CGPoint(x: 17, y: 17 + 4 * kappa),

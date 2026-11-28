@@ -62,7 +62,13 @@ struct AppIconGenerator {
             width: markSize,
             height: markSize
         )
-        drawCoffeeMark(in: markRect, color: .white)
+        if let context = NSGraphicsContext.current?.cgContext {
+            CoffeeMarkRenderer.stroke(
+                in: markRect,
+                color: NSColor.white.cgColor,
+                context: context
+            )
+        }
 
         let dotRadius = dimension * 0.12
         let dotCenter = NSPoint(x: dimension * 0.79, y: dimension * 0.22)
@@ -88,40 +94,5 @@ struct AppIconGenerator {
               let bitmap = NSBitmapImageRep(data: tiff),
               let png = bitmap.representation(using: .png, properties: [:]) else { return nil }
         return png
-    }
-
-    private static func drawCoffeeMark(in rect: NSRect, color: NSColor) {
-        let scale = min(rect.width, rect.height) / 24
-        let origin = NSPoint(
-            x: rect.midX - 12 * scale,
-            y: rect.midY - 12 * scale
-        )
-        func point(_ value: CGPoint) -> NSPoint {
-            let flipped = CoffeeMarkGeometry.appKitPoint(value)
-            return NSPoint(x: origin.x + flipped.x * scale, y: origin.y + flipped.y * scale)
-        }
-
-        color.setStroke()
-        for path in [CoffeeMarkGeometry.mug] + CoffeeMarkGeometry.steam {
-            let bezier = NSBezierPath()
-            for segment in path.segments {
-                switch segment {
-                case .move(let value):
-                    bezier.move(to: point(value))
-                case .line(let value):
-                    bezier.line(to: point(value))
-                case .curve(let control1, let control2, let value):
-                    bezier.curve(
-                        to: point(value),
-                        controlPoint1: point(control1),
-                        controlPoint2: point(control2)
-                    )
-                }
-            }
-            bezier.lineWidth = max(1, 2 * scale)
-            bezier.lineCapStyle = .round
-            bezier.lineJoinStyle = .round
-            bezier.stroke()
-        }
     }
 }

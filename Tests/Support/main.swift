@@ -31,8 +31,11 @@ var tests: [() -> Void] = [
         suite.tearDown()
     },
     { CoffeeMarkGeometryTests().testSteamStrokesMatchLucideCoffee() },
-    { CoffeeMarkGeometryTests().testMugStartsAtLucidePoint() },
-    { CoffeeMarkGeometryTests().testAppKitPointFlipsSVGCoordinates() }
+    { CoffeeMarkGeometryTests().testMugIncludesLucideOpeningArc() },
+    { CoffeeMarkGeometryTests().testAppKitPointFlipsSVGCoordinates() },
+    { CoffeeMarkRendererTests().testDrawingScalesLineWidth() },
+    { CoffeeMarkRendererTests().testDrawingFlipsSVGCoordinatesIntoRect() },
+    { CoffeeMarkRendererTests().testStrokeDrawsOpaquePixels() }
 ]
 
 for test in tests { test() }
