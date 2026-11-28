@@ -29,7 +29,9 @@ var tests: [() -> Void] = [
         suite.setUp()
         suite.testPersistsChanges()
         suite.tearDown()
-    }
+    },
+    { CoffeeMarkGeometryTests().testSteamStrokesMatchLucideCoffee() },
+    { CoffeeMarkGeometryTests().testMugStartsAtLucidePoint() }
 ]
 
 for test in tests { test() }

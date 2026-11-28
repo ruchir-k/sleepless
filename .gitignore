@@ -3,3 +3,4 @@
 Sleepless.app/
 *.xcodeproj/
 .DS_Store
+.superpowers/
