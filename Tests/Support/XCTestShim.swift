@@ -1,4 +1,5 @@
 import Foundation
+@_exported import Darwin
 
 public var xcFailures: [String] = []
 

@@ -8,7 +8,12 @@ var tests: [() -> Void] = [
     { ProtectionStateTests().testCaffeinateSystemSleepIsProtected() },
     { ProtectionStateTests().testDisplaySleepDoesNotProtect() },
     { ProtectionStateTests().testCaffeinateNameWithDifferentPathIsNotCaffeinate() },
-    { ProtectionStateTests().testOwnCaffeinateIsMarkedOwn() }
+    { ProtectionStateTests().testOwnCaffeinateIsMarkedOwn() },
+    { AssertionParserTests().testParsesCaffeinateAssertion() },
+    { AssertionParserTests().testUsesAssertionTrueType() },
+    { AssertionParserTests().testPrefersAssertionTrueTypeWhenBothPresent() },
+    { AssertionParserTests().testMissingKeysProduceNils() },
+    { AssertionParserTests().testPathProviderReceivesPID() }
 ]
 
 for test in tests { test() }
