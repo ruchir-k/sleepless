@@ -1,4 +1,5 @@
 .build/
 .worktrees/
+Sleepless.app/
 *.xcodeproj/
 .DS_Store
