@@ -1,13 +1,16 @@
 import AppKit
+import OSLog
 import SleeplessCore
 
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let preferences = Preferences()
+    private let logger = Logger(subsystem: "com.ruchirkumbhare.sleepless", category: "status")
     private var timer: Timer?
     private var state: ProtectionState = .atRisk
 
     private var statusLineItem: NSMenuItem!
+    private var holdersItem: NSMenuItem!
     private var turnOnItem: NSMenuItem!
     private var idleSleepItem: NSMenuItem!
     private var systemSleepItem: NSMenuItem!
@@ -27,8 +30,12 @@ final class StatusItemController: NSObject {
     }
 
     @objc func refresh() {
-        // Live assertion state is wired in Task 6.
-        render(.atRisk)
+        guard let assertions = AssertionMonitor().read() else {
+            logger.warning("Could not read sleep assertions; rendering at risk")
+            render(.atRisk)
+            return
+        }
+        render(evaluateProtection(assertions: assertions, ownPIDs: []))
     }
 
     private func buildMenu() {
@@ -41,6 +48,11 @@ final class StatusItemController: NSObject {
         statusLineItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         statusLineItem.isEnabled = false
         menu.addItem(statusLineItem)
+
+        holdersItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        holdersItem.isEnabled = false
+        holdersItem.isHidden = true
+        menu.addItem(holdersItem)
         menu.addItem(NSMenuItem.separator())
 
         turnOnItem = NSMenuItem(title: "Turn On", action: #selector(toggleCaffeinate(_:)), keyEquivalent: "")
@@ -67,10 +79,27 @@ final class StatusItemController: NSObject {
         statusItem.menu = menu
     }
 
-    private func render(_ newState: ProtectionState) {
-        state = newState
+    private func render(_ newState: ProtectionState, duration: String = "—") {
+        if state != newState {
+            logger.info("State changed to \(String(describing: newState), privacy: .public)")
+            state = newState
+        }
         statusItem.button?.image = StatusIconRenderer.image(for: newState)
-        statusLineItem.title = "○ At risk — the Mac can sleep"
+
+        switch newState {
+        case .protected(let holders):
+            let holder = holders.first?.name ?? "caffeinate"
+            statusLineItem.title = "● Protected · \(holder) · \(duration)"
+            holdersItem.isHidden = true
+        case .incidentallyAwake(let holders):
+            statusLineItem.title = "◐ Awake, but not by caffeinate"
+            holdersItem.title = holders.map(\.name).joined(separator: ", ")
+            holdersItem.isHidden = holders.isEmpty
+        case .atRisk:
+            statusLineItem.title = "○ At risk — the Mac can sleep"
+            holdersItem.isHidden = true
+        }
+
         let label = tooltip(for: newState)
         statusItem.button?.toolTip = label
         statusItem.button?.setAccessibilityLabel(label)
