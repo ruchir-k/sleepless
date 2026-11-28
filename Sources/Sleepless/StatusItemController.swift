@@ -40,6 +40,7 @@ final class StatusItemController: NSObject {
         guard let assertions = AssertionMonitor().read() else {
             logger.warning("Could not read sleep assertions; rendering at risk")
             render(.atRisk)
+            updateControls()
             return
         }
         render(
@@ -187,17 +188,16 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func toggleIdleSleep(_ sender: NSMenuItem) {
-        var options = preferences.options
-        options.preventIdleSleep.toggle()
-        preferences.options = options
-        restartCaffeinateIfNeeded()
-        updateControls()
-        refresh()
+        toggleOption(\.preventIdleSleep)
     }
 
     @objc private func toggleSystemSleep(_ sender: NSMenuItem) {
+        toggleOption(\.preventSystemSleep)
+    }
+
+    private func toggleOption(_ keyPath: WritableKeyPath<CaffeinateOptions, Bool>) {
         var options = preferences.options
-        options.preventSystemSleep.toggle()
+        options[keyPath: keyPath].toggle()
         preferences.options = options
         restartCaffeinateIfNeeded()
         updateControls()

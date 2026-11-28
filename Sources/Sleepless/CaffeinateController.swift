@@ -14,7 +14,10 @@ final class CaffeinateController {
     var isRunning: Bool { process?.isRunning == true }
 
     func start(options: CaffeinateOptions) throws {
-        guard let command = CaffeinateCommand.make(options: options, parentPID: getpid()) else { return }
+        guard let command = CaffeinateCommand.make(options: options, parentPID: getpid()) else {
+            try stop()
+            return
+        }
         try stop()
 
         let child = Process()
