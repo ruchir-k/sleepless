@@ -37,7 +37,8 @@ enum StatusIconRenderer {
             y: rect.midY - 12 * scale
         )
         func point(_ value: CGPoint) -> NSPoint {
-            NSPoint(x: origin.x + value.x * scale, y: origin.y + value.y * scale)
+            let flipped = CoffeeMarkGeometry.appKitPoint(value)
+            return NSPoint(x: origin.x + flipped.x * scale, y: origin.y + flipped.y * scale)
         }
 
         color.setStroke()

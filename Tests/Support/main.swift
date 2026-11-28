@@ -31,7 +31,8 @@ var tests: [() -> Void] = [
         suite.tearDown()
     },
     { CoffeeMarkGeometryTests().testSteamStrokesMatchLucideCoffee() },
-    { CoffeeMarkGeometryTests().testMugStartsAtLucidePoint() }
+    { CoffeeMarkGeometryTests().testMugStartsAtLucidePoint() },
+    { CoffeeMarkGeometryTests().testAppKitPointFlipsSVGCoordinates() }
 ]
 
 for test in tests { test() }

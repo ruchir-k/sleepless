@@ -19,6 +19,11 @@ public struct CoffeeMarkPath: Equatable {
 public enum CoffeeMarkGeometry {
     private static let kappa: CGFloat = 0.5522847498
 
+    /// Lucide's paths use SVG's y-down coordinates; AppKit draws y-up.
+    public static func appKitPoint(_ point: CGPoint) -> CGPoint {
+        CGPoint(x: point.x, y: 24 - point.y)
+    }
+
     public static let steam: [CoffeeMarkPath] = [
         CoffeeMarkPath(segments: [
             .move(CGPoint(x: 10, y: 2)), .line(CGPoint(x: 10, y: 4))

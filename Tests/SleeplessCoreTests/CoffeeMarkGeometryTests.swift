@@ -23,4 +23,15 @@ final class CoffeeMarkGeometryTests: XCTestCase {
         XCTAssertEqual(start, CGPoint(x: 17, y: 9))
         XCTAssertTrue(CoffeeMarkGeometry.mug.segments.count > 4)
     }
+
+    func testAppKitPointFlipsSVGCoordinates() {
+        XCTAssertEqual(
+            CoffeeMarkGeometry.appKitPoint(CGPoint(x: 10, y: 2)),
+            CGPoint(x: 10, y: 22)
+        )
+        XCTAssertEqual(
+            CoffeeMarkGeometry.appKitPoint(CGPoint(x: 17, y: 9)),
+            CGPoint(x: 17, y: 15)
+        )
+    }
 }
